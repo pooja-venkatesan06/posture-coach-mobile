@@ -1,0 +1,58 @@
+<project>
+  <name>PostureCoach</name>
+  <description>This app helps maintain good posture by connecting to an ESP32 device.</description>
+  <components>
+    <ConnectButton>
+      <width>150</width>
+      <height>50</height>
+      <text>Connect</text>
+    </ConnectButton>
+    <StatusLabel>
+      <text>Status: Disconnected</text>
+    </StatusLabel>
+    <PostureLabel>
+      <text>Posture: Unknown</text>
+    </PostureLabel>
+    <SlouchCountLabel>
+      <text>Slouch Count: 0</text>
+    </SlouchCountLabel>
+    <Notifier>
+    </Notifier>
+    <BluetoothLE>
+      <DeviceName>PostureCoach</DeviceName>
+      <ServiceUUID>4fafc201-1fb5-459e-8fcc-c5c9c331914b</ServiceUUID>
+      <CharacteristicUUID>beb5483e-36e1-4688-b7f5-ea07361b26a8</CharacteristicUUID>
+    </BluetoothLE>
+  </components>
+  <variables>
+    <global name="slouchCount">0</global>
+    <global name="connectedStatus">false</global>
+    <global name="lastPostureState">null</global>
+  </variables>
+  <blocks>
+    <when ConnectButton.Click>
+      <call BluetoothLE.Connect/>
+    </when>
+    <when BluetoothLE.Connected>
+      <set StatusLabel.text to "Status: Connected"/>
+      <set connectedStatus to true/
+    </when>
+    <when BluetoothLE.Disconnected>
+      <set StatusLabel.text to "Status: Disconnected"/>
+      <set connectedStatus to false/
+    </when>
+    <when BluetoothLE.DataReceived>
+      <if <data> == 1>
+        <then>
+          <set lastPostureState to 1/>
+          <set slouchCount to slouchCount + 1/>
+          <set SlouchCountLabel.text to "Slouch Count: " + slouchCount/>
+          <call Notifier.ShowAlert "Sit straight!"/>
+        </then>
+        <else>
+          <set lastPostureState to 0/>
+          <set PostureLabel.text to "Posture: Good"/>
+        </else>
+    </when>
+  </blocks>
+</project>
